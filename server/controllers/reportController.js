@@ -237,7 +237,11 @@ exports.generateAIReportMarkdown = async (req, res) => {
     let {
       user_info,
       interview_data_log,
+      behavior_analysis_by_question = {},
+      total_behavior_analysis = [],
       session_id: providedSessionId,
+      company_name,
+      job_name,
     } = req.body || {};
 
     // 세션 ID가 제공된 경우, DB에서 답변/질문과 음성 분석을 수집하여 interview_data_log를 구성
@@ -292,7 +296,7 @@ exports.generateAIReportMarkdown = async (req, res) => {
         const sis = await SelfIntroduction.findByUserId(session.user_id);
         const resumes = await Resume.findByUserId(session.user_id);
         user_info = {
-          name: user?.nickname || session.user_nickname || "지원자",
+          name: user?.name || session.user_nickname || "지원자",
           self_introduction:
             Array.isArray(sis) && sis.length > 0 ? sis[0]?.content || "" : "",
           resumes:
@@ -348,10 +352,24 @@ exports.generateAIReportMarkdown = async (req, res) => {
       )
     );
 
+    // 행동 분석 통계 계산
+    const behaviorAnalysisData = {
+      behavior_analysis_by_question,
+      total_behavior_analysis,
+    };
+
+    const { calculateBehaviorStats } = require("../services/reportService");
+    const behaviorStats = calculateBehaviorStats(behaviorAnalysisData);
+
     // OpenAI Assistant API로 마크다운 생성
     let markdown = null;
     if (openai && process.env.REPORT) {
-      const inputData = { user_info, interview_data_log };
+      const inputData = {
+        user_info,
+        interview_data_log,
+        behavior_analysis: behaviorAnalysisData,
+        behavior_stats: behaviorStats,
+      };
       const prompt = JSON.stringify(inputData);
 
       try {
@@ -423,6 +441,8 @@ exports.generateAIReportMarkdown = async (req, res) => {
         markdown,
         user_info,
         interview_data_log,
+        behavior_analysis: behaviorAnalysisData,
+        behavior_stats: behaviorStats,
         stats: {
           total_questions: totalQuestions,
           avg_pronunciation: avgPron,
@@ -432,6 +452,8 @@ exports.generateAIReportMarkdown = async (req, res) => {
         },
         model: "assistant",
         content_hash: contentHash,
+        company_name: company_name || null,
+        job_name: job_name || null,
       };
 
       const existing = await Report.findBySessionId(finalSessionId);

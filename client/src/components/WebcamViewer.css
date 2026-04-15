@@ -1,0 +1,373 @@
+/* 웹캠 뷰어 기본 스타일 */
+.webcam-viewer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  background: #f8f9fa;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 웹캠 활성 상태 */
+.webcam-active {
+  background: #fff;
+  border-color: #4caf50;
+}
+
+.webcam-container {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  height: 480px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+
+.webcam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* 좌우 반전 (거울 효과) */
+}
+
+.webcam-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 분석 오버레이 */
+.webcam-analysis-overlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  z-index: 10;
+}
+
+.analysis-status {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.analysis-status.analyzing {
+  color: #ffeb3b;
+}
+
+.analysis-status.idle {
+  color: #4caf50;
+}
+
+.analysis-status.error {
+  color: #f44336;
+}
+
+.last-analysis-time {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.analysis-quality {
+  font-size: 10px;
+  color: #4caf50;
+  font-weight: bold;
+}
+
+/* 실시간 피드백 */
+.realtime-feedback {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 10;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.feedback-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  animation: slideIn 0.3s ease;
+}
+
+.feedback-item.error {
+  background: rgba(244, 67, 54, 0.9);
+}
+
+.feedback-item.warning {
+  background: rgba(255, 193, 7, 0.9);
+  color: #333;
+}
+
+.feedback-item.info {
+  background: rgba(33, 150, 243, 0.9);
+}
+
+.feedback-icon {
+  font-size: 12px;
+}
+
+.feedback-message {
+  flex: 1;
+  line-height: 1.3;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 컨트롤 버튼 */
+.webcam-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 0 15px;
+}
+
+.webcam-start-btn,
+.webcam-stop-btn,
+.webcam-analyze-btn,
+.webcam-retry-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.webcam-start-btn,
+.webcam-analyze-btn {
+  background: #4caf50;
+  color: white;
+}
+
+.webcam-start-btn:hover,
+.webcam-analyze-btn:hover {
+  background: #45a049;
+  transform: translateY(-1px);
+}
+
+.webcam-stop-btn {
+  background: #f44336;
+  color: white;
+}
+
+.webcam-stop-btn:hover {
+  background: #da190b;
+  transform: translateY(-1px);
+}
+
+.webcam-retry-btn {
+  background: #2196f3;
+  color: white;
+}
+
+.webcam-retry-btn:hover {
+  background: #1976d2;
+  transform: translateY(-1px);
+}
+
+.webcam-start-btn:disabled,
+.webcam-analyze-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 비활성 상태 */
+.webcam-inactive {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.webcam-inactive-content {
+  max-width: 400px;
+}
+
+.webcam-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.webcam-inactive h3 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 18px;
+}
+
+.webcam-inactive p {
+  margin: 0 0 20px 0;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 거부 상태 */
+.webcam-denied {
+  text-align: center;
+  padding: 40px 20px;
+  background: #fff3cd;
+  border-color: #ffc107;
+}
+
+.webcam-denied-content {
+  max-width: 500px;
+}
+
+.webcam-denied h3 {
+  margin: 0 0 8px 0;
+  color: #856404;
+  font-size: 18px;
+}
+
+.webcam-denied p {
+  margin: 0 0 16px 0;
+  color: #856404;
+  line-height: 1.5;
+}
+
+.webcam-instructions {
+  background: rgba(255, 193, 7, 0.1);
+  padding: 16px;
+  border-radius: 8px;
+  margin: 16px 0;
+  text-align: left;
+}
+
+.webcam-instructions p {
+  margin: 0 0 8px 0;
+  font-weight: bold;
+  color: #856404;
+}
+
+.webcam-instructions ol {
+  margin: 0;
+  padding-left: 20px;
+  color: #856404;
+}
+
+.webcam-instructions li {
+  margin-bottom: 4px;
+}
+
+/* 미지원 상태 */
+.webcam-unsupported {
+  text-align: center;
+  padding: 40px 20px;
+  background: #f8d7da;
+  border-color: #dc3545;
+}
+
+.webcam-unsupported-content {
+  max-width: 400px;
+}
+
+.webcam-unsupported h3 {
+  margin: 0 0 8px 0;
+  color: #721c24;
+  font-size: 18px;
+}
+
+.webcam-unsupported p {
+  margin: 0;
+  color: #721c24;
+  line-height: 1.5;
+}
+
+/* 오류 상태 */
+.webcam-error {
+  text-align: center;
+  padding: 40px 20px;
+  background: #f8d7da;
+  border-color: #dc3545;
+}
+
+.webcam-error-content {
+  max-width: 400px;
+}
+
+.webcam-error h3 {
+  margin: 0 0 8px 0;
+  color: #721c24;
+  font-size: 18px;
+}
+
+.webcam-error p {
+  margin: 0 0 20px 0;
+  color: #721c24;
+  line-height: 1.5;
+}
+
+/* 비디오 정보 */
+.webcam-info {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #666;
+}
+
+.video-info {
+  text-align: center;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .webcam-container {
+    max-width: 100%;
+    height: 300px;
+  }
+  
+  .webcam-controls {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .webcam-start-btn,
+  .webcam-stop-btn,
+  .webcam-analyze-btn,
+  .webcam-retry-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .webcam-container {
+    height: 240px;
+  }
+  
+  .webcam-viewer {
+    min-height: 250px;
+  }
+  
+  .webcam-inactive,
+  .webcam-denied,
+  .webcam-unsupported,
+  .webcam-error {
+    padding: 20px 15px;
+  }
+}

@@ -14,7 +14,7 @@ class UserAnswer {
     const [rows] = await pool.query(
       `
       SELECT ua.*, iq.question_text, iq.question_type, iq.level,
-             is.session_uuid, u.nickname as user_nickname
+             is.session_uuid, u.name as user_nickname
       FROM user_answers ua
       JOIN interview_questions iq ON ua.question_id = iq.id
       JOIN interview_sessions is ON ua.session_id = is.id

@@ -173,7 +173,7 @@ class AIInterviewFeedback {
     try {
       const [rows] = await connection.query(
         `SELECT aif.*, ais.session_uuid, ais.started_at, ais.ended_at, 
-                c.name as company_name, u.nickname as user_name
+                c.name as company_name, u.name as user_name
          FROM ai_interview_feedback aif
          JOIN ai_interview_sessions ais ON aif.session_id = ais.id
          LEFT JOIN companies c ON ais.company_id = c.id

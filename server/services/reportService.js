@@ -17,7 +17,11 @@ try {
   }
 } catch (_) {}
 
-async function generateFinalMarkdownForSession(sessionId, userId) {
+async function generateFinalMarkdownForSession(
+  sessionId,
+  userId,
+  behaviorAnalysisData = {}
+) {
   // 세션 확인
   const session = await InterviewSession.findById(sessionId);
   if (!session) {
@@ -66,7 +70,7 @@ async function generateFinalMarkdownForSession(sessionId, userId) {
   const sis = await SelfIntroduction.findByUserId(session.user_id);
   const resumes = await Resume.findByUserId(session.user_id);
   const user_info = {
-    name: user?.nickname || session.user_nickname || "지원자",
+    name: user?.name || session.user_nickname || "지원자",
     self_introduction:
       Array.isArray(sis) && sis.length > 0 ? sis[0]?.content || "" : "",
     resumes:
@@ -112,10 +116,18 @@ async function generateFinalMarkdownForSession(sessionId, userId) {
     )
   );
 
+  // 행동 분석 데이터 통계 계산
+  const behaviorStats = calculateBehaviorStats(behaviorAnalysisData);
+
   // OpenAI Assistant API로 마크다운 생성
   let markdown = null;
   if (openai && process.env.REPORT) {
-    const inputData = { user_info, interview_data_log };
+    const inputData = {
+      user_info,
+      interview_data_log,
+      behavior_analysis: behaviorAnalysisData,
+      behavior_stats: behaviorStats,
+    };
     const prompt = JSON.stringify(inputData);
 
     try {
@@ -159,6 +171,8 @@ async function generateFinalMarkdownForSession(sessionId, userId) {
     markdown,
     user_info,
     interview_data_log,
+    behavior_analysis: behaviorAnalysisData,
+    behavior_stats: behaviorStats,
     stats: {
       total_questions: totalQuestions,
       avg_pronunciation: avgPron,
@@ -226,6 +240,121 @@ async function generateFinalMarkdownForSession(sessionId, userId) {
   return { markdown, report_id: reportId, session_id: sessionId, saved: true };
 }
 
+// 행동 분석 통계 계산 함수
+function calculateBehaviorStats(behaviorAnalysisData) {
+  const { behavior_analysis_by_question = {}, total_behavior_analysis = [] } =
+    behaviorAnalysisData;
+
+  if (total_behavior_analysis.length === 0) {
+    return {
+      total_analyses: 0,
+      avg_eye_contact: 0,
+      avg_smile: 0,
+      avg_confidence: 0,
+      emotion_distribution: {},
+      posture_analysis: {},
+      question_breakdown: {},
+    };
+  }
+
+  // 전체 통계
+  const totalAnalyses = total_behavior_analysis.length;
+  const avgEyeContact =
+    total_behavior_analysis.reduce(
+      (sum, analysis) => sum + (analysis.eyeContact || 0),
+      0
+    ) / totalAnalyses;
+  const avgSmile =
+    total_behavior_analysis.reduce(
+      (sum, analysis) => sum + (analysis.smile || 0),
+      0
+    ) / totalAnalyses;
+  const avgConfidence =
+    total_behavior_analysis.reduce(
+      (sum, analysis) => sum + (analysis.confidence || 0),
+      0
+    ) / totalAnalyses;
+
+  // 감정 분포 계산
+  const emotionDistribution = {};
+  total_behavior_analysis.forEach((analysis) => {
+    if (analysis.emotions) {
+      Object.entries(analysis.emotions).forEach(([emotion, value]) => {
+        emotionDistribution[emotion] =
+          (emotionDistribution[emotion] || 0) + value;
+      });
+    }
+  });
+
+  // 정규화
+  Object.keys(emotionDistribution).forEach((emotion) => {
+    emotionDistribution[emotion] = emotionDistribution[emotion] / totalAnalyses;
+  });
+
+  // 자세 분석
+  const postureCounts = {};
+  total_behavior_analysis.forEach((analysis) => {
+    const posture = analysis.posture || "unknown";
+    postureCounts[posture] = (postureCounts[posture] || 0) + 1;
+  });
+
+  // 질문별 분석
+  const questionBreakdown = {};
+  Object.entries(behavior_analysis_by_question).forEach(
+    ([questionKey, questionData]) => {
+      if (questionData.analyses && questionData.analyses.length > 0) {
+        const analyses = questionData.analyses;
+        questionBreakdown[questionKey] = {
+          questionNumber: questionData.questionNumber,
+          questionText: questionData.questionText,
+          analysisCount: analyses.length,
+          avgEyeContact:
+            analyses.reduce((sum, a) => sum + (a.eyeContact || 0), 0) /
+            analyses.length,
+          avgSmile:
+            analyses.reduce((sum, a) => sum + (a.smile || 0), 0) /
+            analyses.length,
+          avgConfidence:
+            analyses.reduce((sum, a) => sum + (a.confidence || 0), 0) /
+            analyses.length,
+          dominantEmotion: getDominantEmotion(analyses),
+        };
+      }
+    }
+  );
+
+  return {
+    total_analyses: totalAnalyses,
+    avg_eye_contact: Math.round(avgEyeContact * 100) / 100,
+    avg_smile: Math.round(avgSmile * 100) / 100,
+    avg_confidence: Math.round(avgConfidence * 100) / 100,
+    emotion_distribution: emotionDistribution,
+    posture_analysis: postureCounts,
+    question_breakdown: questionBreakdown,
+  };
+}
+
+// 주요 감정 계산
+function getDominantEmotion(analyses) {
+  const emotionTotals = {};
+  analyses.forEach((analysis) => {
+    if (analysis.emotions) {
+      Object.entries(analysis.emotions).forEach(([emotion, value]) => {
+        emotionTotals[emotion] = (emotionTotals[emotion] || 0) + value;
+      });
+    }
+  });
+
+  const dominant = Object.entries(emotionTotals).sort(
+    ([, a], [, b]) => b - a
+  )[0];
+
+  return dominant
+    ? { emotion: dominant[0], value: dominant[1] / analyses.length }
+    : null;
+}
+
 module.exports = {
   generateFinalMarkdownForSession,
+  calculateBehaviorStats,
 };

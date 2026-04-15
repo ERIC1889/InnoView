@@ -42,20 +42,79 @@ if (!fs.existsSync(aiAudioDir)) {
   fs.mkdirSync(aiAudioDir);
 }
 
-// 기업별 Assistant ID 매핑
-function resolveAssistantId(companyId) {
-  const mapByCode = {
-    baemin: process.env.BAEMIN,
-    coupang: process.env.COUPANG,
-    naver: process.env.NAVER,
-    kakao: process.env.KAKAO,
-  };
-  if (!companyId)
-    return process.env.ASSISTANT_ID || process.env.BAEMIN || assistantId;
-  if (typeof companyId === "string" && mapByCode[companyId]) {
-    return mapByCode[companyId] || assistantId;
+// 기업별/직무별 Assistant ID 매핑
+function resolveAssistantId(companyId, jobId = null, jobCategory = null) {
+  // 직무별 면접인 경우 각 직무에 맞는 Assistant ID 사용
+  if (jobId) {
+    // 일반 직무 매핑
+    const generalJobMap = {
+      cs: process.env.CS_ASSISTANT,
+      data_ai: process.env.DATA_AI_ASSISTANT,
+      design_ux_ui: process.env.DESIGN_UX_UI_ASSISTANT,
+      education: process.env.EDUCATION_ASSISTANT,
+      hr: process.env.HR_ASSISTANT,
+      it_dev_specialized: process.env.IT_DEV_SPECIALIZED_ASSISTANT,
+      it_software_dev: process.env.IT_SOFTWARE_DEV_ASSISTANT,
+      marketing: process.env.MARKETING_ASSISTANT,
+      media_culture: process.env.MEDIA_CULTURE_ASSISTANT,
+      rd_research: process.env.RD_RESEARCH_ASSISTANT,
+      startup: process.env.STARTUP_ASSISTANT,
+    };
+
+    // 개발 전문 직무 매핑
+    const devJobMap = {
+      ai_engineer: process.env.AI_ENGINEER_ASSISTANT,
+      backend_developer: process.env.BACKEND_DEVELOPER_ASSISTANT,
+      cloud_engineer: process.env.CLOUD_ENGINEER_ASSISTANT,
+      data_analyst: process.env.DATA_ANALYST_ASSISTANT,
+      frontend_developer: process.env.FRONTEND_DEVELOPER_ASSISTANT,
+      network_specialist: process.env.NETWORK_SPECIALIST_ASSISTANT,
+      product_planner: process.env.PRODUCT_PLANNER_ASSISTANT,
+      security_specialist: process.env.SECURITY_SPECIALIST_ASSISTANT,
+    };
+
+    // 직무 카테고리에 따라 매핑 선택
+    const jobMap = jobCategory === "dev" ? devJobMap : generalJobMap;
+    const jobAssistantId = jobMap[jobId];
+
+    if (!jobAssistantId) {
+      console.error(
+        `❌ 직무 ${jobId}에 대한 Assistant ID가 설정되지 않았습니다.`
+      );
+      throw new Error(
+        `직무 '${jobId}'에 대한 Assistant ID가 설정되지 않았습니다. 관리자에게 문의하세요.`
+      );
+    }
+
+    return jobAssistantId;
   }
-  return process.env.ASSISTANT_ID || assistantId;
+
+  // 기업별 면접인 경우
+  if (companyId) {
+    const companyMap = {
+      baemin: process.env.BAEMIN,
+      coupang: process.env.COUPANG,
+      naver: process.env.NAVER,
+      kakao: process.env.KAKAO,
+    };
+
+    const companyAssistantId = companyMap[companyId];
+
+    if (!companyAssistantId) {
+      console.error(
+        `❌ 기업 ${companyId}에 대한 Assistant ID가 설정되지 않았습니다.`
+      );
+      throw new Error(
+        `기업 '${companyId}'에 대한 Assistant ID가 설정되지 않았습니다. 관리자에게 문의하세요.`
+      );
+    }
+
+    return companyAssistantId;
+  }
+
+  // 기업도 직무도 선택하지 않은 경우
+  console.error("❌ 기업 또는 직무를 선택해주세요.");
+  throw new Error("면접 유형(기업 또는 직무)을 선택해주세요.");
 }
 
 // 음성 인식 (STT) - 사용자 음성을 텍스트로 변환
@@ -167,6 +226,7 @@ async function handleChat(req, res) {
     const userQuestion = req.body.message;
     let threadId = req.body.thread_id;
     const companyId = req.body.company_id || null;
+    const jobId = req.body.job_id || null;
 
     // OpenAI API 키가 설정되지 않은 경우 임시 응답
     if (!process.env.OPENAI_API_KEY || !openai) {
@@ -196,8 +256,9 @@ async function handleChat(req, res) {
     });
 
     // Assistant 실행
+    const jobCategory = req.body.job_category || null;
     const run = await openai.beta.threads.runs.create(threadId, {
-      assistant_id: resolveAssistantId(companyId),
+      assistant_id: resolveAssistantId(companyId, jobId, jobCategory),
     });
 
     // 실행 상태 확인
@@ -345,7 +406,15 @@ async function handleChat(req, res) {
 // AI 인터뷰 세션 시작
 async function startInterviewSession(req, res) {
   try {
-    const { userId, companyId, position, includeInitialQuestion } = req.body;
+    const {
+      userId,
+      companyId,
+      jobId,
+      jobCategory,
+      interviewType,
+      position,
+      includeInitialQuestion,
+    } = req.body;
 
     // OpenAI API 키가 설정되지 않은 경우 임시 응답
     if (!process.env.OPENAI_API_KEY) {
@@ -379,7 +448,7 @@ async function startInterviewSession(req, res) {
 
         // 어시스턴트 실행
         const run = await openai.beta.threads.runs.create(thread.id, {
-          assistant_id: resolveAssistantId(companyId),
+          assistant_id: resolveAssistantId(companyId, jobId, jobCategory),
         });
 
         // 실행 완료 대기
@@ -486,11 +555,11 @@ async function endInterviewSession(req, res) {
 // AI 면접 질문 생성 (5단계 프로세스)
 async function generateQuestion(req, res) {
   try {
-    console.log("=== AI 면접 질문 생성 시작 ===");
-
     const {
       task_type,
       company_id,
+      job_id,
+      job_category,
       question_text,
       transcription,
       thread_id,
@@ -522,6 +591,8 @@ async function generateQuestion(req, res) {
     const userData = {
       task_type,
       company_id,
+      job_id,
+      job_category,
       question_text,
       transcription,
       self_introduction_id: selfIntroductionId,
@@ -529,8 +600,6 @@ async function generateQuestion(req, res) {
       current_question_count,
       follow_up_count,
     };
-
-    console.log("질문 생성 데이터:", userData);
 
     // aiInterviewService의 generateQuestion 함수 호출
     const aiInterviewService = require("../services/aiInterviewService");
@@ -564,9 +633,6 @@ async function generateQuestion(req, res) {
       }
     }
 
-    console.log("=== AI 면접 질문 생성 완료 ===");
-    console.log("생성된 질문:", result.data);
-
     res.json({
       success: true,
       data: result.data,
@@ -582,10 +648,53 @@ async function generateQuestion(req, res) {
   }
 }
 
+// 사용자의 면접 세션 목록 조회
+async function getUserSessions(req, res) {
+  try {
+    const userId = req.user.userId;
+
+    // 실제 데이터베이스에서 세션 조회
+    const InterviewSession = require("../models/InterviewSession");
+    const sessions = await InterviewSession.findByUserId(userId);
+
+    // 프론트엔드가 기대하는 형식으로 변환
+    const formattedSessions = sessions.map((session) => ({
+      sessionId: session.session_id,
+      company: session.company_name || "Unknown Company",
+      position: "AI 면접", // 기본값
+      createdAt: session.started_at,
+      status: session.ended_at ? "completed" : "active",
+      duration:
+        session.ended_at && session.started_at
+          ? Math.floor(
+              (new Date(session.ended_at) - new Date(session.started_at)) / 1000
+            )
+          : 0,
+    }));
+
+    res.json({
+      success: true,
+      data: formattedSessions,
+      meta: {
+        userId,
+        totalSessions: formattedSessions.length,
+      },
+    });
+  } catch (error) {
+    console.error("❌ 사용자 세션 목록 조회 오류:", error);
+    res.status(500).json({
+      success: false,
+      message: "세션 목록 조회 중 오류가 발생했습니다.",
+      error: error.message,
+    });
+  }
+}
+
 module.exports = {
   transcribeAudio,
   handleChat,
   startInterviewSession,
   endInterviewSession,
   generateQuestion,
+  getUserSessions,
 };

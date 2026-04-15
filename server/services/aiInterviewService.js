@@ -25,37 +25,76 @@ if (!assistantId) {
   console.warn("ASSISTANT_ID가 설정되지 않았습니다. 기본 질문을 사용합니다.");
 }
 
-// 기업별 Assistant ID 선택
-function resolveAssistantId(companyId) {
-  try {
-    const mapByCode = {
+// 기업별/직무별 Assistant ID 선택
+function resolveAssistantId(companyId, jobId = null, jobCategory = null) {
+  // 직무별 면접인 경우 각 직무에 맞는 Assistant ID 사용
+  if (jobId) {
+    // 일반 직무 매핑
+    const generalJobMap = {
+      cs: process.env.CS_ASSISTANT,
+      design_ux_ui: process.env.DESIGN_UX_UI_ASSISTANT,
+      education: process.env.EDUCATION_ASSISTANT,
+      hr: process.env.HR_ASSISTANT,
+      marketing: process.env.MARKETING_ASSISTANT,
+      media_culture: process.env.MEDIA_CULTURE_ASSISTANT,
+      rd_research: process.env.RD_RESEARCH_ASSISTANT,
+      startup: process.env.STARTUP_ASSISTANT,
+    };
+
+    // 개발 전문 직무 매핑
+    const devJobMap = {
+      ai_engineer: process.env.AI_ENGINEER_ASSISTANT,
+      backend_developer: process.env.BACKEND_DEVELOPER_ASSISTANT,
+      cloud_engineer: process.env.CLOUD_ENGINEER_ASSISTANT,
+      data_analyst: process.env.DATA_ANALYST_ASSISTANT,
+      frontend_developer: process.env.FRONTEND_DEVELOPER_ASSISTANT,
+      network_specialist: process.env.NETWORK_SPECIALIST_ASSISTANT,
+      product_planner: process.env.PRODUCT_PLANNER_ASSISTANT,
+      security_specialist: process.env.SECURITY_SPECIALIST_ASSISTANT,
+    };
+
+    // 직무 카테고리에 따라 매핑 선택
+    const jobMap = jobCategory === "dev" ? devJobMap : generalJobMap;
+    const jobAssistantId = jobMap[jobId];
+
+    if (!jobAssistantId) {
+      console.error(
+        `❌ 직무 ${jobId}에 대한 Assistant ID가 설정되지 않았습니다.`
+      );
+      throw new Error(
+        `직무 '${jobId}'에 대한 Assistant ID가 설정되지 않았습니다. 관리자에게 문의하세요.`
+      );
+    }
+
+    return jobAssistantId;
+  }
+
+  // 기업별 면접인 경우
+  if (companyId) {
+    const companyMap = {
       baemin: process.env.BAEMIN,
       coupang: process.env.COUPANG,
       naver: process.env.NAVER,
       kakao: process.env.KAKAO,
     };
 
-    if (!companyId) {
-      return process.env.ASSISTANT_ID || process.env.BAEMIN || assistantId;
+    const companyAssistantId = companyMap[companyId];
+
+    if (!companyAssistantId) {
+      console.error(
+        `❌ 기업 ${companyId}에 대한 Assistant ID가 설정되지 않았습니다.`
+      );
+      throw new Error(
+        `기업 '${companyId}'에 대한 Assistant ID가 설정되지 않았습니다. 관리자에게 문의하세요.`
+      );
     }
 
-    if (typeof companyId === "string" && mapByCode[companyId]) {
-      return mapByCode[companyId] || assistantId;
-    }
-
-    // 숫자/기타 ID인 경우 회사 이름으로 유추
-    const nameToEnv = {
-      "배달의 민족": process.env.BAEMIN,
-      쿠팡: process.env.COUPANG,
-      네이버: process.env.NAVER,
-      카카오: process.env.KAKAO,
-    };
-
-    // 동기 접근이 아니므로 기본값 반환. 실제 조회는 호출부에서 company_name으로 처리됨
-    return process.env.ASSISTANT_ID || assistantId;
-  } catch (e) {
-    return process.env.ASSISTANT_ID || assistantId;
+    return companyAssistantId;
   }
+
+  // 기업도 직무도 선택하지 않은 경우
+  console.error("❌ 기업 또는 직무를 선택해주세요.");
+  throw new Error("면접 유형(기업 또는 직무)을 선택해주세요.");
 }
 
 // 기업 정보 가져오기
@@ -81,6 +120,46 @@ async function getCompanyInfo(companyId) {
   } catch (error) {
     console.error("기업 정보 조회 오류:", error);
     return "일반 기업";
+  }
+}
+
+// 직무 정보 가져오기
+function getJobInfo(jobId, jobCategory) {
+  try {
+    if (!jobId) {
+      return "일반 직무";
+    }
+
+    // 일반 직무 매핑
+    const generalJobMap = {
+      cs: "고객 서비스 (CS)",
+      design_ux_ui: "디자인/UX/UI",
+      education: "교육",
+      hr: "인사/HR",
+      marketing: "마케팅/브랜드 기획",
+      media_culture: "미디어/문화/콘텐츠",
+      rd_research: "R&D/연구개발",
+      startup: "스타트업",
+    };
+
+    // 개발 전문 직무 매핑
+    const devJobMap = {
+      ai_engineer: "AI 엔지니어",
+      backend_developer: "백엔드 개발자",
+      cloud_engineer: "클라우드 엔지니어",
+      data_analyst: "데이터 분석가",
+      frontend_developer: "프론트엔드 개발자",
+      network_specialist: "네트워크 전문가",
+      product_planner: "서비스 기획자",
+      security_specialist: "보안 전문가",
+    };
+
+    // 직무 카테고리에 따라 매핑 선택
+    const jobMap = jobCategory === "dev" ? devJobMap : generalJobMap;
+    return jobMap[jobId] || jobId;
+  } catch (error) {
+    console.error("직무 정보 조회 오류:", error);
+    return "일반 직무";
   }
 }
 
@@ -122,7 +201,9 @@ async function getResumeInfo(resumeId) {
 async function sendMessageToAssistant(
   message,
   threadId = null,
-  companyId = null
+  companyId = null,
+  jobId = null,
+  jobCategory = null
 ) {
   try {
     // OpenAI API가 설정되지 않은 경우
@@ -134,7 +215,7 @@ async function sendMessageToAssistant(
     }
 
     let currentThreadId = threadId;
-    const assistantIdToUse = resolveAssistantId(companyId);
+    const assistantIdToUse = resolveAssistantId(companyId, jobId, jobCategory);
 
     if (!currentThreadId) {
       // 새로운 스레드 생성
@@ -216,11 +297,8 @@ function safeParseAssistantResponse(raw, defaultType) {
 // 작업 0: 자기소개 요청 (무조건 첫 단계)
 async function requestSelfIntroduction(userData) {
   try {
-    console.log("자기소개 요청 시작:", { userData });
-
     // OpenAI API가 설정되지 않은 경우 기본 질문 반환
     if (!openai || !assistantId) {
-      console.log("OpenAI API가 설정되지 않음. 기본 자기소개 요청 사용");
       return {
         success: true,
         data: {
@@ -232,33 +310,41 @@ async function requestSelfIntroduction(userData) {
       };
     }
 
-    const { company_id, self_introduction_id, resume_id } = userData;
+    const {
+      company_id,
+      job_id,
+      job_category,
+      self_introduction_id,
+      resume_id,
+    } = userData;
 
     // 실제 데이터 가져오기
-    const companyName = await getCompanyInfo(company_id);
+    const companyName = company_id ? await getCompanyInfo(company_id) : null;
+    const jobName = job_id ? getJobInfo(job_id, job_category) : null;
+    const targetName = companyName || jobName || "일반";
+
     const selfIntroduction = await getSelfIntroductionInfo(
       self_introduction_id
     );
     const resume = await getResumeInfo(resume_id);
-
-    console.log("데이터 조회 완료:", {
-      companyName,
-      selfIntroductionLength: selfIntroduction.length,
-      resumeLength: resume.length,
-    });
 
     const userPrompt = `
 
 작업 0(자기소개 요청)을 위한 입력:
 {
   "task_type": "self_introduction_request",
-  "company_id": "${companyName}",
+  "target": "${targetName}",
   "self_introduction": "${selfIntroduction.replace(/"/g, '\\"')}",
   "resume": "${resume.replace(/"/g, '\\"')}"
 }`;
 
-    console.log("Assistant에 자기소개 요청 메시지 전송 시작");
-    const result = await sendMessageToAssistant(userPrompt, null, company_id);
+    const result = await sendMessageToAssistant(
+      userPrompt,
+      null,
+      company_id,
+      job_id,
+      job_category
+    );
 
     if (!result.success) {
       console.error("Assistant 응답 실패:", result.error);
@@ -267,8 +353,6 @@ async function requestSelfIntroduction(userData) {
         error: result.error,
       };
     }
-
-    console.log("Assistant 응답 받음:", result.response);
 
     // JSON 파싱 (유연하게 처리)
     const parsed = safeParseAssistantResponse(result.response, "인성");
@@ -289,52 +373,53 @@ async function requestSelfIntroduction(userData) {
 // 작업 1: 초기 면접 질문 생성
 async function generateInitialQuestion(userData, threadId = null) {
   try {
-    console.log("초기 질문 생성 시작:", { userData });
-
     // OpenAI API가 설정되지 않은 경우 기본 질문 반환
     if (!openai || !assistantId) {
-      console.log("OpenAI API가 설정되지 않음. 기본 질문 사용");
       return {
         success: true,
         data: {
           question_text:
-            "귀하의 데이터 분석 경험 중 가장 도전적이었던 프로젝트는 무엇이었고, 이를 어떻게 해결하셨나요?",
+            "귀하의 경험 중 가장 도전적이었던 프로젝트는 무엇이었고, 이를 어떻게 해결하셨나요?",
           question_type: "경험",
         },
         thread_id: null,
       };
     }
 
-    const { company_id, self_introduction_id, resume_id } = userData;
+    const {
+      company_id,
+      job_id,
+      job_category,
+      self_introduction_id,
+      resume_id,
+    } = userData;
 
     // 실제 데이터 가져오기
-    const companyName = await getCompanyInfo(company_id);
+    const companyName = company_id ? await getCompanyInfo(company_id) : null;
+    const jobName = job_id ? getJobInfo(job_id, job_category) : null;
+    const targetName = companyName || jobName || "일반";
+
     const selfIntroduction = await getSelfIntroductionInfo(
       self_introduction_id
     );
     const resume = await getResumeInfo(resume_id);
-
-    console.log("데이터 조회 완료:", {
-      companyName,
-      selfIntroductionLength: selfIntroduction.length,
-      resumeLength: resume.length,
-    });
 
     const userPrompt = `
 
 작업 1(초기 면접 질문 생성)을 위한 입력:
 {
   "task_type": "initial_question",
-  "company_id": "${companyName}",
+  "target": "${targetName}",
   "self_introduction": "${selfIntroduction.replace(/"/g, '\\"')}",
   "resume": "${resume.replace(/"/g, '\\"')}"
 }`;
 
-    console.log("Assistant에 메시지 전송 시작");
     const result = await sendMessageToAssistant(
       userPrompt,
       threadId,
-      company_id
+      company_id,
+      job_id,
+      job_category
     );
 
     if (!result.success) {
@@ -344,8 +429,6 @@ async function generateInitialQuestion(userData, threadId = null) {
         error: result.error,
       };
     }
-
-    console.log("Assistant 응답 받음:", result.response);
 
     // JSON 파싱 (유연하게 처리)
     const parsed = safeParseAssistantResponse(result.response, "경험");
@@ -368,6 +451,8 @@ async function generateFollowUpQuestion(userData, threadId = null) {
   try {
     const {
       company_id,
+      job_id,
+      job_category,
       question_text,
       transcription,
       self_introduction_id,
@@ -375,7 +460,10 @@ async function generateFollowUpQuestion(userData, threadId = null) {
     } = userData;
 
     // 실제 데이터 가져오기
-    const companyName = await getCompanyInfo(company_id);
+    const companyName = company_id ? await getCompanyInfo(company_id) : null;
+    const jobName = job_id ? getJobInfo(job_id, job_category) : null;
+    const targetName = companyName || jobName || "일반";
+
     const selfIntroduction = await getSelfIntroductionInfo(
       self_introduction_id
     );
@@ -386,7 +474,7 @@ async function generateFollowUpQuestion(userData, threadId = null) {
 작업 2(심화/꼬리 질문 생성)을 위한 입력:
 {
   "task_type": "follow_up_question",
-  "company_id": "${companyName}",
+  "target": "${targetName}",
   "question_text": "${question_text.replace(/"/g, '\\"')}",
   "transcription": "${transcription.replace(/"/g, '\\"')}",
   "self_introduction": "${selfIntroduction.replace(/"/g, '\\"')}",
@@ -396,7 +484,9 @@ async function generateFollowUpQuestion(userData, threadId = null) {
     const result = await sendMessageToAssistant(
       userPrompt,
       threadId,
-      company_id
+      company_id,
+      job_id,
+      job_category
     );
 
     if (!result.success) {
@@ -426,6 +516,8 @@ async function generateNextQuestion(userData, threadId = null) {
   try {
     const {
       company_id,
+      job_id,
+      job_category,
       question_text,
       transcription,
       self_introduction_id,
@@ -434,7 +526,10 @@ async function generateNextQuestion(userData, threadId = null) {
     } = userData;
 
     // 실제 데이터 가져오기
-    const companyName = await getCompanyInfo(company_id);
+    const companyName = company_id ? await getCompanyInfo(company_id) : null;
+    const jobName = job_id ? getJobInfo(job_id, job_category) : null;
+    const targetName = companyName || jobName || "일반";
+
     const selfIntroduction = await getSelfIntroductionInfo(
       self_introduction_id
     );
@@ -445,7 +540,7 @@ async function generateNextQuestion(userData, threadId = null) {
 작업 3(다음 기본 질문 생성)을 위한 입력:
 {
   "task_type": "next_question",
-  "company_id": "${companyName}",
+  "target": "${targetName}",
   "question_text": "${question_text.replace(/"/g, '\\"')}",
   "transcription": "${transcription.replace(/"/g, '\\"')}",
   "self_introduction": "${selfIntroduction.replace(/"/g, '\\"')}",
@@ -456,7 +551,9 @@ async function generateNextQuestion(userData, threadId = null) {
     const result = await sendMessageToAssistant(
       userPrompt,
       threadId,
-      company_id
+      company_id,
+      job_id,
+      job_category
     );
 
     if (!result.success) {
@@ -548,8 +645,6 @@ async function generateQuestion(userData, threadId = null) {
       follow_up_count = 0,
     } = userData;
 
-    console.log("질문 생성 시작:", { task_type, current_question_count });
-
     // 면접 총 질문 수 제한
     const MAX_TOTAL_QUESTIONS = 15; // 총 15개
     const nextQuestionIndex = current_question_count + 1; // 다음 질문 번호(1-base)
@@ -620,18 +715,28 @@ async function generateQuestion(userData, threadId = null) {
 // 면접 피드백 생성
 async function generateInterviewFeedback(sessionData) {
   try {
-    const { questions, answers, self_introduction_id, resume_id, company_id } =
-      sessionData;
+    const {
+      questions,
+      answers,
+      self_introduction_id,
+      resume_id,
+      company_id,
+      job_id,
+      job_category,
+    } = sessionData;
 
     // 실제 데이터 가져오기
-    const companyName = await getCompanyInfo(company_id);
+    const companyName = company_id ? await getCompanyInfo(company_id) : null;
+    const jobName = job_id ? getJobInfo(job_id, job_category) : null;
+    const targetName = companyName || jobName || "일반";
+
     const selfIntroduction = await getSelfIntroductionInfo(
       self_introduction_id
     );
     const resume = await getResumeInfo(resume_id);
 
     const userPrompt = `면접 세션 데이터:
-- 기업: ${companyName}
+- 대상: ${targetName}
 - 자기소개서: ${selfIntroduction.replace(/"/g, '\\"')}
 - 이력서: ${resume.replace(/"/g, '\\"')}
 - 질문 및 답변: ${JSON.stringify(
@@ -641,7 +746,13 @@ async function generateInterviewFeedback(sessionData) {
       }))
     )}`;
 
-    const result = await sendMessageToAssistant(userPrompt, null, company_id);
+    const result = await sendMessageToAssistant(
+      userPrompt,
+      null,
+      company_id,
+      job_id,
+      job_category
+    );
 
     if (!result.success) {
       return {

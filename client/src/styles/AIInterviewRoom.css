@@ -86,10 +86,105 @@
 }
 
 .interview-content {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 2rem;
   margin-bottom: 2rem;
+}
+
+.interview-main {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.question-answer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.webcam-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  height: fit-content;
+  max-height: 85vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.webcam-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.webcam-header h4 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.webcam-header h4::before {
+  content: '📹';
+  font-size: 1rem;
+}
+
+.webcam-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.webcam-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.webcam-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #4caf50;
+}
+
+.interview-webcam {
+  width: 100%;
+  max-width: 100%;
+}
+
+.emotion-analysis-section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.interview-emotion-display {
+  width: 100%;
+}
+
+.integrated-analysis-section {
+  margin-top: 1rem;
+}
+
+.interview-emotion-display,
+.interview-posture-display {
+  width: 100%;
 }
 
 .question-section {
@@ -351,6 +446,18 @@
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
+/* 반응형 디자인 */
+@media (max-width: 1200px) {
+  .interview-main {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .webcam-section {
+    order: -1;
+  }
+}
+
 @media (max-width: 1024px) {
   .interview-content {
     grid-template-columns: 1fr;
@@ -377,6 +484,20 @@
   .interview-controls {
     width: 100%;
     justify-content: center;
+  }
+
+  .interview-main {
+    gap: 1rem;
+  }
+  
+  .webcam-section {
+    padding: 1rem;
+  }
+  
+  .webcam-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 
   .question-section, .answer-section {

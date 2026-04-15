@@ -18,7 +18,7 @@
 
 .ai-select-header p {
   font-size: 1.2rem;
-  color: #6b7280;
+  color: #ffffff;
 }
 
 .error-message {
@@ -59,6 +59,52 @@
   background: linear-gradient(45deg, #667eea, #764ba2);
   margin-right: 0.8rem;
   border-radius: 2px;
+}
+
+.interview-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.type-btn {
+  background: white;
+  border: 2px solid #e1e8ed;
+  border-radius: 15px;
+  padding: 2rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.type-btn:hover {
+  border-color: #667eea;
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+}
+
+.type-btn.active {
+  border-color: #667eea;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+}
+
+.type-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.type-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.type-desc {
+  font-size: 0.9rem;
+  color: #6b7280;
 }
 
 .form-select {
@@ -220,6 +266,18 @@
 
   .selection-form {
     padding: 1.5rem;
+  }
+
+  .interview-type-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .type-btn {
+    padding: 1.5rem 1rem;
+  }
+
+  .type-icon {
+    font-size: 2.5rem;
   }
 
   .form-actions {

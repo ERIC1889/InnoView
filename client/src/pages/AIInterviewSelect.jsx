@@ -11,11 +11,51 @@ import '../styles/AIInterviewSelect.css';
 // 개발 환경 확인
 const isDevelopment = process.env.NODE_ENV === 'development';
 
+// 기업 목록
+const COMPANIES = [
+  { id: 'baemin', name: '배달의 민족' },
+  { id: 'coupang', name: '쿠팡' },
+  { id: 'naver', name: '네이버' },
+  { id: 'kakao', name: '카카오' }
+];
+
+// 직무 카테고리
+const JOB_CATEGORIES = [
+  { id: 'general', name: '일반 직무' },
+  { id: 'dev', name: '개발 전문 직무' }
+];
+
+// 일반 직무 목록
+const GENERAL_JOBS = [
+  { id: 'cs', name: '고객 서비스 (CS)' },
+  { id: 'design_ux_ui', name: '디자인/UX/UI' },
+  { id: 'education', name: '교육' },
+  { id: 'hr', name: '인사/HR' },
+  { id: 'marketing', name: '마케팅/브랜드 기획' },
+  { id: 'media_culture', name: '미디어/문화/콘텐츠' },
+  { id: 'rd_research', name: 'R&D/연구개발' },
+  { id: 'startup', name: '스타트업' }
+];
+
+// 개발 전문 직무 목록
+const DEV_JOBS = [
+  { id: 'ai_engineer', name: 'AI 엔지니어' },
+  { id: 'backend_developer', name: '백엔드 개발자' },
+  { id: 'cloud_engineer', name: '클라우드 엔지니어' },
+  { id: 'data_analyst', name: '데이터 분석가' },
+  { id: 'frontend_developer', name: '프론트엔드 개발자' },
+  { id: 'network_specialist', name: '네트워크 전문가' },
+  { id: 'product_planner', name: '서비스 기획자' },
+  { id: 'security_specialist', name: '보안 전문가' }
+];
+
 const AIInterviewSelect = () => {
-  const [companies, setCompanies] = useState([]);
+  const [interviewType, setInterviewType] = useState(''); // 'company' or 'job'
   const [selfIntroductions, setSelfIntroductions] = useState([]);
   const [resumes, setResumes] = useState([]);
   const [selectedCompany, setSelectedCompany] = useState('');
+  const [selectedJobCategory, setSelectedJobCategory] = useState('');
+  const [selectedJob, setSelectedJob] = useState('');
   const [selectedSelfIntro, setSelectedSelfIntro] = useState('');
   const [selectedResume, setSelectedResume] = useState('');
   const [loading, setLoading] = useState(true);
@@ -34,17 +74,6 @@ const AIInterviewSelect = () => {
         selfIntroductionAPI.getAll(),
         resumeAPI.getAll()
       ]);
-
-
-
-      // 기업 목록을 고정 값으로 설정
-      const FIXED_COMPANIES = [
-        { id: 'baemin', name: '배달의 민족' },
-        { id: 'coupang', name: '쿠팡' },
-        { id: 'naver', name: '네이버' },
-        { id: 'kakao', name: '카카오' }
-      ];
-      setCompanies(FIXED_COMPANIES);
 
       if (selfIntroResponse.success && selfIntroResponse.data) {
         setSelfIntroductions(selfIntroResponse.data);
@@ -68,14 +97,6 @@ const AIInterviewSelect = () => {
       if (isDevelopment) {
         console.error('Error loading data:', err);
       }
-      // 오류 시에도 고정 기업 목록 유지
-      const FIXED_COMPANIES = [
-        { id: 'baemin', name: '배달의 민족' },
-        { id: 'coupang', name: '쿠팡' },
-        { id: 'naver', name: '네이버' },
-        { id: 'kakao', name: '카카오' }
-      ];
-      setCompanies(FIXED_COMPANIES);
       setSelfIntroductions([]);
       setResumes([]);
     } finally {
@@ -83,10 +104,59 @@ const AIInterviewSelect = () => {
     }
   };
 
+  // 면접 유형 변경 시 선택 초기화
+  const handleInterviewTypeChange = (type) => {
+    setInterviewType(type);
+    setSelectedCompany('');
+    setSelectedJobCategory('');
+    setSelectedJob('');
+  };
+
+  // 직무 카테고리 변경 시 세부 직무 초기화
+  const handleJobCategoryChange = (category) => {
+    setSelectedJobCategory(category);
+    setSelectedJob('');
+  };
+
+  // 선택된 직무 카테고리에 따른 직무 목록 반환
+  const getJobList = () => {
+    if (selectedJobCategory === 'general') {
+      return GENERAL_JOBS;
+    } else if (selectedJobCategory === 'dev') {
+      return DEV_JOBS;
+    }
+    return [];
+  };
+
   const handleStartInterview = async () => {
+    // 필수 선택 검증
     if (!selectedSelfIntro || !selectedResume) {
       setError('자기소개서와 이력서는 필수입니다.');
       return;
+    }
+
+    // 면접 유형 선택 검증
+    if (!interviewType) {
+      setError('면접 유형을 선택해주세요.');
+      return;
+    }
+
+    // 기업별 면접 선택 검증
+    if (interviewType === 'company' && !selectedCompany) {
+      setError('기업을 선택해주세요.');
+      return;
+    }
+
+    // 직무별 면접 선택 검증
+    if (interviewType === 'job') {
+      if (!selectedJobCategory) {
+        setError('직무 카테고리를 선택해주세요.');
+        return;
+      }
+      if (!selectedJob) {
+        setError('세부 직무를 선택해주세요.');
+        return;
+      }
     }
 
     try {
@@ -96,11 +166,24 @@ const AIInterviewSelect = () => {
       // 새로운 AI 인터뷰 시스템에 맞는 세션 데이터 구조
       const sessionData = {
         userId: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).id : null,
-        companyId: selectedCompany || null,
-        position: selectedCompany ? '일반' : '일반', // 기업이 선택되면 해당 기업, 아니면 일반
         selfIntroductionId: selectedSelfIntro,
-        resumeId: selectedResume
+        resumeId: selectedResume,
+        interviewType: interviewType
       };
+
+      // 면접 유형에 따라 추가 정보 설정
+      if (interviewType === 'company') {
+        sessionData.companyId = selectedCompany;
+        sessionData.position = '일반';
+      } else if (interviewType === 'job') {
+        sessionData.jobId = selectedJob;
+        sessionData.jobCategory = selectedJobCategory;
+        
+        // 선택한 직무 이름 찾기
+        const jobList = selectedJobCategory === 'general' ? GENERAL_JOBS : DEV_JOBS;
+        const jobObj = jobList.find(j => j.id === selectedJob);
+        sessionData.position = jobObj ? jobObj.name : '일반';
+      }
 
       if (isDevelopment) {
         console.log('세션 시작 요청:', sessionData);
@@ -111,15 +194,29 @@ const AIInterviewSelect = () => {
       }
       
       if (response.success && response.thread_id) {
-        // 선택한 기업 정보를 로컬스토리지에 저장하여 면접실에서 사용
-        const selectedCompanyObj = companies.find(c => c.id === selectedCompany) || null;
-        if (selectedCompanyObj) {
-          localStorage.setItem('ai_selected_company_id', selectedCompanyObj.id);
-          localStorage.setItem('ai_selected_company_name', selectedCompanyObj.name);
-        } else {
-          localStorage.removeItem('ai_selected_company_id');
-          localStorage.removeItem('ai_selected_company_name');
+        // 선택한 면접 정보를 로컬스토리지에 저장하여 면접실에서 사용
+        if (interviewType === 'company') {
+          const selectedCompanyObj = COMPANIES.find(c => c.id === selectedCompany);
+          if (selectedCompanyObj) {
+            localStorage.setItem('ai_interview_type', 'company');
+            localStorage.setItem('ai_selected_company_id', selectedCompanyObj.id);
+            localStorage.setItem('ai_selected_company_name', selectedCompanyObj.name);
+            localStorage.removeItem('ai_selected_job_id');
+            localStorage.removeItem('ai_selected_job_name');
+          }
+        } else if (interviewType === 'job') {
+          const jobList = selectedJobCategory === 'general' ? GENERAL_JOBS : DEV_JOBS;
+          const selectedJobObj = jobList.find(j => j.id === selectedJob);
+          if (selectedJobObj) {
+            localStorage.setItem('ai_interview_type', 'job');
+            localStorage.setItem('ai_selected_job_id', selectedJobObj.id);
+            localStorage.setItem('ai_selected_job_name', selectedJobObj.name);
+            localStorage.setItem('ai_selected_job_category', selectedJobCategory);
+            localStorage.removeItem('ai_selected_company_id');
+            localStorage.removeItem('ai_selected_company_name');
+          }
         }
+        
         // 새로운 시스템에서는 thread_id를 받아서 면접실로 이동
         const threadId = response.thread_id;
         navigate(`/ai-interview/room/${threadId}`);
@@ -185,23 +282,85 @@ const AIInterviewSelect = () => {
 
       <div className="selection-form">
         <div className="form-section">
-          <h3>1. 면접 기업 선택 (선택사항)</h3>
-          <select 
-            value={selectedCompany} 
-            onChange={(e) => setSelectedCompany(e.target.value)}
-            className="form-select"
-          >
-            <option value="">기업을 선택하세요 (선택하지 않으면 일반 면접)</option>
-            {companies.map((company) => (
-              <option key={company.id} value={company.id}>
-                {company.name}
-              </option>
-            ))}
-          </select>
+          <h3>1. 면접 유형 선택</h3>
+          <div className="interview-type-selector">
+            <button
+              className={`type-btn ${interviewType === 'company' ? 'active' : ''}`}
+              onClick={() => handleInterviewTypeChange('company')}
+            >
+              <div className="type-icon">🏢</div>
+              <div className="type-title">기업별 면접</div>
+              <div className="type-desc">특정 기업에 맞춘 면접</div>
+            </button>
+            <button
+              className={`type-btn ${interviewType === 'job' ? 'active' : ''}`}
+              onClick={() => handleInterviewTypeChange('job')}
+            >
+              <div className="type-icon">💼</div>
+              <div className="type-title">직무별 면접</div>
+              <div className="type-desc">직무에 맞춘 전문 면접</div>
+            </button>
+          </div>
         </div>
 
+        {interviewType === 'company' && (
+          <div className="form-section">
+            <h3>2. 면접 기업 선택</h3>
+            <select 
+              value={selectedCompany} 
+              onChange={(e) => setSelectedCompany(e.target.value)}
+              className="form-select"
+            >
+              <option value="">기업을 선택하세요</option>
+              {COMPANIES.map((company) => (
+                <option key={company.id} value={company.id}>
+                  {company.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {interviewType === 'job' && (
+          <>
+            <div className="form-section">
+              <h3>2. 직무 카테고리 선택</h3>
+              <select 
+                value={selectedJobCategory} 
+                onChange={(e) => handleJobCategoryChange(e.target.value)}
+                className="form-select"
+              >
+                <option value="">직무 카테고리를 선택하세요</option>
+                {JOB_CATEGORIES.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selectedJobCategory && (
+              <div className="form-section">
+                <h3>3. 세부 직무 선택</h3>
+                <select 
+                  value={selectedJob} 
+                  onChange={(e) => setSelectedJob(e.target.value)}
+                  className="form-select"
+                >
+                  <option value="">세부 직무를 선택하세요</option>
+                  {getJobList().map((job) => (
+                    <option key={job.id} value={job.id}>
+                      {job.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </>
+        )}
+
         <div className="form-section">
-          <h3>2. 자기소개서 선택</h3>
+          <h3>{interviewType === 'job' && selectedJobCategory ? '4' : interviewType ? '3' : '2'}. 자기소개서 선택</h3>
           {selfIntroductions.length === 0 ? (
             <div className="empty-state">
               <p>작성된 자기소개서가 없습니다.</p>
@@ -226,7 +385,7 @@ const AIInterviewSelect = () => {
         </div>
 
         <div className="form-section">
-          <h3>3. 이력서 선택</h3>
+          <h3>{interviewType === 'job' && selectedJobCategory ? '5' : interviewType ? '4' : '3'}. 이력서 선택</h3>
           {resumes.length === 0 ? (
             <div className="empty-state">
               <p>작성된 이력서가 없습니다.</p>
@@ -259,7 +418,7 @@ const AIInterviewSelect = () => {
           </button>
           <button 
             onClick={handleStartInterview}
-            disabled={!selectedSelfIntro || !selectedResume || creating}
+            disabled={!selectedSelfIntro || !selectedResume || !interviewType || creating}
             className="start-btn"
           >
             {creating ? '면접 준비 중...' : 'AI 면접 시작'}
@@ -270,10 +429,10 @@ const AIInterviewSelect = () => {
       <div className="info-section">
         <h3>AI 면접 안내</h3>
         <ul>
+          <li>면접 유형을 선택하고 기업 또는 직무를 선택해주세요.</li>
           <li>AI가 선택하신 정보를 바탕으로 맞춤형 면접 질문을 생성합니다.</li>
           <li>음성으로 답변하시면 AI가 실시간으로 분석하고 피드백을 제공합니다.</li>
           <li>면접이 완료되면 종합적인 평가 리포트를 받으실 수 있습니다.</li>
-          <li>면접 중 언제든지 일시정지하고 나중에 이어서 진행할 수 있습니다.</li>
         </ul>
         </div>
         </div>

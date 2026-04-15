@@ -4,7 +4,8 @@ import axios from "axios";
 const API_BASE_URL = "http://localhost:3001/api";
 
 // 개발 환경 확인
-const isDevelopment = process.env.NODE_ENV === "development";
+const isDevelopment =
+  typeof process !== "undefined" && process.env.NODE_ENV === "development";
 
 // axios 인스턴스 생성
 const api = axios.create({
@@ -548,7 +549,21 @@ export const aiInterviewAPI = {
       throw error;
     }
   },
+
+  // 사용자의 면접 세션 목록 조회 (행동 분석용)
+  getUserSessions: async () => {
+    try {
+      const response = await api.get("/ai-interview/sessions");
+      return response.data;
+    } catch (error) {
+      if (isDevelopment) {
+        console.error("사용자 세션 목록 조회 실패:", error);
+      }
+      throw error;
+    }
+  },
 };
+
 
 // 유틸리티 함수들
 export const utils = {

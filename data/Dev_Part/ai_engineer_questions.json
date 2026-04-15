@@ -1,0 +1,802 @@
+[
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "머신러닝(Machine Learning)과 딥러닝(Deep Learning)의 차이를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "지도 학습(Supervised Learning)과 비지도 학습(Unsupervised Learning)의 차이를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "강화학습(Reinforcement Learning)의 개념과 활용 사례를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "과적합(Overfitting)과 과소적합(Underfitting)에 대해 설명하고, 방지 방법을 말해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "교차 검증(Cross-Validation)의 종류와 목적을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "정규화(Regularization) 기법인 L1, L2의 차이를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "배치 정규화(Batch Normalization)의 역할을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "드롭아웃(Dropout)의 동작 원리와 장점을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "경사 하강법(Gradient Descent)의 종류(SGD, Adam, RMSprop 등)를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "역전파(Backpropagation) 알고리즘에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "CNN(Convolutional Neural Network)의 구조와 활용 분야를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "RNN(Recurrent Neural Network)과 LSTM의 차이를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "Transformer 아키텍처와 Attention 메커니즘에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "BERT, GPT 등의 사전 학습 모델(Pre-trained Model)에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "전이 학습(Transfer Learning)의 개념과 장점을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "미세 조정(Fine-tuning)은 어떻게 수행하나요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "자연어 처리(NLP)에서 사용하는 토크나이제이션(Tokenization) 방법을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "Word2Vec, GloVe 등의 단어 임베딩(Word Embedding) 기법을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "객체 탐지(Object Detection) 알고리즘(YOLO, R-CNN 등)에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "이미지 세그멘테이션(Image Segmentation)의 종류와 활용 사례를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "GAN(Generative Adversarial Network)의 구조와 활용 사례를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "VAE(Variational Autoencoder)에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "AutoML의 개념과 장단점을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "하이퍼파라미터 튜닝(Hyperparameter Tuning) 방법을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "모델 평가 지표(Accuracy, Precision, Recall, F1-Score 등)를 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "ROC Curve와 AUC에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "불균형 데이터(Imbalanced Data) 문제 해결 방법을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "데이터 증강(Data Augmentation) 기법에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "앙상블(Ensemble) 기법의 종류와 장점을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "모델 배포(Model Deployment)와 서빙(Serving) 경험이 있나요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "MLOps의 개념과 중요성을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "모델 모니터링과 재학습 전략에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "모델 압축(Model Compression) 기법에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "양자화(Quantization)와 프루닝(Pruning)에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "TensorFlow, PyTorch 중 어떤 프레임워크에 익숙하며, 각각의 특징은 무엇인가요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "GPU 활용과 분산 학습(Distributed Training)에 대해 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "AI 윤리와 편향(Bias) 문제에 대해 어떻게 생각하나요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "설명 가능한 AI(Explainable AI, XAI)의 중요성을 설명해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "최근 관심 있는 AI 논문이나 기술 트렌드는 무엇인가요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "AI 프로젝트 경험 중 가장 어려웠던 점과 해결 방법을 말해주세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "AI 엔지니어로서 향후 목표는 무엇인가요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "마지막으로 하고 싶은 말이 있나요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "카카오의 'AI' 기술을 활용하여 새로운 서비스를 기획해 보세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "네이버의 '초거대 AI 하이퍼클로바X'에 대해 어떻게 생각하며, 어떤 서비스에 적용하고 싶나요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "배달의민족에서 'AI 챗봇'을 도입한다면, 어떤 기능을 우선적으로 구현하고 싶나요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "쿠팡의 상품 추천 시스템을 AI로 개선한다면, 어떤 알고리즘을 사용하겠습니까?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "카카오가 생성형 AI 기술을 서비스에 접목한다면, 어떤 기능을 추가하고 싶나요?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "네이버 검색 서비스에 AI를 적용하여 검색 품질을 개선하는 방안을 제안해 보세요."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "AI 기술을 활용하여 배달 시간을 예측하는 시스템을 구축한다면, 어떤 데이터와 모델을 사용하겠습니까?"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 AI 엔지니어 직군 채용 담당자입니다. 면접 질문을 생성해주세요."
+      },
+      {
+        "role": "user",
+        "content": "AI 엔지니어 면접 질문을 하나 제시해주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "음식점 리뷰 데이터를 AI로 분석하여 인사이트를 도출하는 방법을 설명해주세요."
+      }
+    ]
+  }
+]

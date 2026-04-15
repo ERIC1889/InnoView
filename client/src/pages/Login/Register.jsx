@@ -7,8 +7,10 @@ const Register = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [nickname, setNickname] = useState('');
-  const [interestCompany, setInterestCompany] = useState('');
+  const [name, setName] = useState('');
+  const [job, setJob] = useState('');
+  const [studentId, setStudentId] = useState('');
+  const [major, setMajor] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { register, isAuthenticated, error, clearError } = useUser();
@@ -53,8 +55,10 @@ const Register = () => {
       const result = await register({
         email,
         password,
-        nickname,
-        interest_company: interestCompany
+        name,
+        job,
+        student_id: studentId,
+        major
       });
       
       if (result.success) {
@@ -146,23 +150,45 @@ const Register = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">닉네임</label>
+              <label className="form-label">이름</label>
               <input
                 type="text"
-                value={nickname}
-                onChange={e => setNickname(e.target.value)}
-                placeholder="닉네임을 입력하세요"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="이름을 입력하세요"
                 className="form-input"
               />
             </div>
 
             <div className="form-group">
-              <label className="form-label">관심 기업</label>
+              <label className="form-label">직무</label>
               <input
                 type="text"
-                value={interestCompany}
-                onChange={e => setInterestCompany(e.target.value)}
-                placeholder="관심 있는 기업명을 입력하세요"
+                value={job}
+                onChange={e => setJob(e.target.value)}
+                placeholder="직무를 입력하세요 (예: 프론트엔드 개발자, 백엔드 개발자)"
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">학번</label>
+              <input
+                type="text"
+                value={studentId}
+                onChange={e => setStudentId(e.target.value)}
+                placeholder="학번을 입력하세요"
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">학과</label>
+              <input
+                type="text"
+                value={major}
+                onChange={e => setMajor(e.target.value)}
+                placeholder="학과를 입력하세요"
                 className="form-input"
               />
             </div>

@@ -83,7 +83,7 @@ const Dashboard = () => {
             
             <p style={{ 
               fontSize: '1.2rem', 
-              color: '#374151', 
+              color: '#ffffff', 
               maxWidth: '600px', 
               margin: '0 auto',
               lineHeight: '1.6',

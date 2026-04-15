@@ -16,7 +16,7 @@ class InterviewSession {
   static async findById(id) {
     const [rows] = await pool.query(
       `
-      SELECT interview_sessions.*, u.nickname as user_nickname, c.name as company_name
+      SELECT interview_sessions.*, u.name as user_nickname, c.name as company_name
       FROM interview_sessions
       JOIN users u ON interview_sessions.user_id = u.id
       LEFT JOIN companies c ON interview_sessions.company_id = c.id
@@ -30,7 +30,7 @@ class InterviewSession {
   static async findByUuid(sessionUuid) {
     const [rows] = await pool.query(
       `
-      SELECT interview_sessions.*, u.nickname as user_nickname, c.name as company_name
+      SELECT interview_sessions.*, u.name as user_nickname, c.name as company_name
       FROM interview_sessions
       JOIN users u ON interview_sessions.user_id = u.id
       LEFT JOIN companies c ON interview_sessions.company_id = c.id
@@ -97,7 +97,7 @@ class InterviewSession {
   static async getSessionWithAnswers(sessionId) {
     const [rows] = await pool.query(
       `
-      SELECT interview_sessions.*, u.nickname as user_nickname, c.name as company_name,
+      SELECT interview_sessions.*, u.name as user_nickname, c.name as company_name,
              ua.id as answer_id, ua.audio_path, ua.transcription, ua.created_at as answer_created_at,
              iq.question_text, iq.question_type, iq.level
       FROM interview_sessions

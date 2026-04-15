@@ -29,6 +29,9 @@ router.post(
   aiInterviewController.startInterviewSession
 );
 
+// 사용자의 AI 인터뷰 세션 목록 조회
+router.get("/sessions", verifyToken, aiInterviewController.getUserSessions);
+
 // AI 인터뷰 세션 종료
 router.post(
   "/session/end",
@@ -48,7 +51,11 @@ router.post(
 router.post("/chat", verifyToken, aiInterviewController.handleChat);
 
 // AI 면접 질문 생성 (5단계 프로세스)
-router.post("/generate-question", verifyToken, aiInterviewController.generateQuestion);
+router.post(
+  "/generate-question",
+  verifyToken,
+  aiInterviewController.generateQuestion
+);
 
 // 오디오 파일 다운로드 (필요시)
 router.get("/audio/:filename", verifyToken, (req, res) => {

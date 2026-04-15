@@ -19,8 +19,9 @@ app.use(
     ],
   })
 );
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// JSON 및 URL 인코딩된 데이터 파싱 (웹캠 분석 데이터를 위해 크기 제한 증가)
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // 정적 파일 제공
 app.use(express.static(path.join(__dirname, "public")));

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
+import html2pdf from 'html2pdf.js';
 import Layout from '../components/Layout';
 import { reportAPI, userStatsAPI } from '../services/api';
 
@@ -17,6 +18,7 @@ const FinalReport = () => {
   const [reports, setReports] = useState([]);
   const [selectedReportId, setSelectedReportId] = useState(null);
   const [viewMode, setViewMode] = useState('preview'); // 'preview' or 'markdown'
+  const reportRef = useRef(null);
 
   useEffect(() => {
     // 페이지 로드 시 사용자 통계 정보 가져오기
@@ -42,7 +44,13 @@ const FinalReport = () => {
           const payload = {
             user_info: state.user_info || { name: '사용자' },
             interview_data_log: state.interview_data_log,
+            behavior_analysis_by_question: state.behavior_analysis_by_question || {},
+            total_behavior_analysis: state.total_behavior_analysis || [],
+            company_name: state.company_name || '',
+            job_name: state.job_name || ''
           };
+          
+          
           const resp = await reportAPI.generateMarkdown(payload);
           if (resp.success) {
             setMarkdown(resp.data.markdown || '');
@@ -149,7 +157,9 @@ const FinalReport = () => {
           
           const resp = await reportAPI.generateMarkdown({
             user_info: payload.user_info || { name: '사용자' },
-            interview_data_log: payload.interview_data_log || []
+            interview_data_log: payload.interview_data_log || [],
+            behavior_analysis_by_question: payload.behavior_analysis_by_question || {},
+            total_behavior_analysis: payload.total_behavior_analysis || []
           });
           
           if (resp.success) {
@@ -166,6 +176,88 @@ const FinalReport = () => {
     } catch (err) {
       console.error('마크다운 생성 오류:', err);
       alert('마크다운 보고서 생성 중 오류가 발생했습니다.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!reportRef.current || !markdown) {
+      alert('다운로드할 보고서가 없습니다.');
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+
+      // 선택된 보고서 정보 가져오기
+      const selectedReport = reports.find(r => r.id === selectedReportId);
+      
+      // report_json에서 직무명 가져오기
+      let jobName = '';
+      let companyName = '';
+      
+      if (selectedReport) {
+        try {
+          const reportJson = typeof selectedReport.report_json === 'string' 
+            ? JSON.parse(selectedReport.report_json) 
+            : selectedReport.report_json;
+          jobName = reportJson?.job_name || '';
+          companyName = reportJson?.company_name || selectedReport.company_name || '';
+        } catch (e) {
+          companyName = selectedReport.company_name || '';
+        }
+      }
+      
+      // location.state에서 직무명 가져오기 (새로 생성된 보고서의 경우)
+      if (!jobName && location.state?.job_name) {
+        jobName = location.state.job_name;
+      }
+      if (!companyName && location.state?.company_name) {
+        companyName = location.state.company_name;
+      }
+      
+      // PDF 파일명 생성 (직무명 우선, 없으면 회사명)
+      let fileNameParts = ['면접보고서'];
+      if (jobName) {
+        fileNameParts.push(jobName);
+      } else if (companyName) {
+        fileNameParts.push(companyName);
+      } else {
+        fileNameParts.push('일반');
+      }
+      
+      const dateStr = selectedReport 
+        ? new Date(selectedReport.created_at).toLocaleDateString('ko-KR').replace(/\./g, '-').replace(/\s/g, '')
+        : new Date().toLocaleDateString('ko-KR').replace(/\./g, '-').replace(/\s/g, '');
+      
+      fileNameParts.push(dateStr);
+      const fileName = `${fileNameParts.join('_')}.pdf`;
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { 
+          scale: 2,
+          useCORS: true,
+          letterRendering: true,
+          logging: false
+        },
+        jsPDF: { 
+          unit: 'mm', 
+          format: 'a4', 
+          orientation: 'portrait',
+          compress: true
+        },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      await html2pdf().set(opt).from(reportRef.current).save();
+      
+    } catch (error) {
+      console.error('PDF 다운로드 오류:', error);
+      alert('PDF 다운로드 중 오류가 발생했습니다.');
     } finally {
       setIsLoading(false);
     }
@@ -378,6 +470,14 @@ const FinalReport = () => {
                   </h3>
                   <div className="d-flex gap-2">
                     <button 
+                      onClick={handleDownloadPDF}
+                      className="btn-primary hover-scale"
+                      style={{ padding: '8px 16px', fontSize: '14px' }}
+                      disabled={isLoading}
+                    >
+                      📥 PDF 다운로드
+                    </button>
+                    <button 
                       onClick={handleGenerateMarkdown}
                       className="btn-primary hover-scale"
                       style={{ padding: '8px 16px', fontSize: '14px' }}
@@ -403,7 +503,7 @@ const FinalReport = () => {
                 </div>
                 
                 {viewMode === 'preview' ? (
-                  <div className="markdown-content">
+                  <div className="markdown-content" ref={reportRef}>
                     <ReactMarkdown 
                       remarkPlugins={[remarkGfm]}
                       rehypePlugins={[rehypeHighlight]}
@@ -412,7 +512,7 @@ const FinalReport = () => {
                     </ReactMarkdown>
                   </div>
                 ) : (
-                  <div className="p-4 glass-dark rounded-xl">
+                  <div className="p-4 glass-dark rounded-xl" ref={reportRef}>
                     <pre style={{ 
                       whiteSpace: 'pre-wrap', 
                       wordBreak: 'break-word',

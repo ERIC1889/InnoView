@@ -32,8 +32,10 @@ const createTables = async (pool) => {
         id INT AUTO_INCREMENT PRIMARY KEY,
         email VARCHAR(255) UNIQUE NOT NULL,
         password_hash VARCHAR(255) NOT NULL,
-        nickname VARCHAR(100),
-        interest_company VARCHAR(255),
+        name VARCHAR(100),
+        job VARCHAR(255),
+        student_id VARCHAR(50),
+        major VARCHAR(100),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
@@ -267,8 +269,6 @@ const createTables = async (pool) => {
         FOREIGN KEY (session_id) REFERENCES ai_interview_sessions(id) ON DELETE CASCADE
       )
     `);
-
-    console.log("데이터베이스 테이블이 성공적으로 생성되었습니다.");
   } catch (error) {
     console.error("테이블 생성 중 오류 발생:", error);
     throw error;

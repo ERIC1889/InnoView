@@ -11,7 +11,7 @@ if (!JWT_SECRET) {
 
 // 수정된 register
 exports.register = async (req, res) => {
-  const { email, password, nickname, interest_company } = req.body;
+  const { email, password, name, job, student_id, major } = req.body;
 
   if (!email || !password) {
     return res.status(400).json({ message: "이메일과 비밀번호는 필수입니다." });
@@ -30,9 +30,16 @@ exports.register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const [result] = await pool.query(
-      `INSERT INTO users (email, password_hash, nickname, interest_company)
-       VALUES (?, ?, ?, ?)`,
-      [email, hashedPassword, nickname || null, interest_company || null]
+      `INSERT INTO users (email, password_hash, name, job, student_id, major)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        email,
+        hashedPassword,
+        name || null,
+        job || null,
+        student_id || null,
+        major || null,
+      ]
     );
 
     res.status(201).json({ message: "회원가입 성공", userId: result.insertId });
@@ -85,8 +92,8 @@ exports.login = async (req, res) => {
       user: {
         id: user.id,
         email: user.email,
-        nickname: user.nickname,
-        interest_company: user.interest_company,
+        name: user.name,
+        job: user.job,
       },
     });
   } catch (error) {

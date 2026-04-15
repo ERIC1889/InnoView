@@ -66,8 +66,6 @@ class UnifiedVoiceAnalysisService {
       throw new Error("ASSEMBLYAI_API_KEY가 설정되지 않았습니다.");
     }
 
-    console.log(`[AssemblyAI] 분석 시작: ${path.basename(audioFilePath)}`);
-
     // 파일 업로드
     const fileData = await fs.promises.readFile(audioFilePath);
     const uploadResponse = await assemblyai.post("/upload", fileData, {
@@ -84,14 +82,12 @@ class UnifiedVoiceAnalysisService {
 
     // 결과 폴링
     const transcriptId = transcriptResponse.data.id;
-    console.log(`[AssemblyAI] 작업 ID: ${transcriptId}, 결과 대기 중...`);
 
     for (let i = 0; i < 60; i++) {
       const pollResponse = await assemblyai.get(`/transcript/${transcriptId}`);
       const status = pollResponse.data.status;
 
       if (status === "completed") {
-        console.log(`[AssemblyAI] 분석 완료: ${transcriptId}`);
         return pollResponse.data;
       } else if (status === "error") {
         throw new Error(`AssemblyAI 분석 실패: ${pollResponse.data.error}`);
@@ -113,7 +109,7 @@ class UnifiedVoiceAnalysisService {
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-5-nano",
         messages: [
           {
             role: "system",
@@ -153,10 +149,6 @@ class UnifiedVoiceAnalysisService {
     if (!absolutePath) {
       throw new Error(`음성 파일을 찾을 수 없습니다: ${audioPath}`);
     }
-
-    console.log(
-      `[통합분석] 시작 - answer_id: ${answerId}, type: ${answerType}`
-    );
 
     // 1. AssemblyAI 분석
     const assemblyResult = await this.analyzeWithAssemblyAI(absolutePath);
@@ -217,7 +209,6 @@ class UnifiedVoiceAnalysisService {
         ...analysisData,
         analysis_type: "combined",
       });
-      console.log(`[통합분석] 업데이트 완료 - answer_id: ${answerId}`);
     } else {
       if (answerType === "ai") {
         await VoiceAnalysis.createForAIAnswer(answerId, analysisData);
@@ -228,7 +219,6 @@ class UnifiedVoiceAnalysisService {
           analysis_type: "combined",
         });
       }
-      console.log(`[통합분석] 저장 완료 - answer_id: ${answerId}`);
     }
 
     return {
@@ -245,18 +235,12 @@ class UnifiedVoiceAnalysisService {
    * 세션의 모든 답변에 대해 통합 분석 실행
    */
   static async analyzeSessionAnswers(sessionId, sessionType = "regular") {
-    console.log(
-      `[통합분석] 세션 분석 시작 - session_id: ${sessionId}, type: ${sessionType}`
-    );
-
     let answers = [];
     if (sessionType === "ai") {
       answers = await AIInterviewAnswer.findBySessionId(sessionId);
     } else {
       answers = await UserAnswer.findBySessionId(sessionId);
     }
-
-    console.log(`[통합분석] 분석할 답변 수: ${answers.length}`);
 
     const results = [];
     let successCount = 0;
@@ -268,17 +252,11 @@ class UnifiedVoiceAnalysisService {
         // 이미 분석된 답변인지 확인
         const existing = await VoiceAnalysis.findByAnswerId(answer.id);
         if (existing && existing.analysis_type === "combined") {
-          console.log(
-            `[통합분석] 스킵 - answer_id: ${answer.id} (이미 분석됨)`
-          );
           skipCount++;
           continue;
         }
 
         if (!answer.audio_path) {
-          console.log(
-            `[통합분석] 스킵 - answer_id: ${answer.id} (오디오 없음)`
-          );
           skipCount++;
           continue;
         }
@@ -304,10 +282,6 @@ class UnifiedVoiceAnalysisService {
         errorCount++;
       }
     }
-
-    console.log(
-      `[통합분석] 세션 분석 완료 - 성공: ${successCount}, 스킵: ${skipCount}, 실패: ${errorCount}`
-    );
 
     return {
       session_id: sessionId,

@@ -55,11 +55,17 @@ const MyPage = () => {
             <div className="card glass mb-4">
               <h3 className="gradient-text" style={{ fontSize: '20px', fontWeight: 800, marginBottom: '12px' }}>내 정보</h3>
               <div className="d-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-                <div className="p-3 glass-dark rounded-xl">이름: <b>{userInfo.nickname || '미설정'}</b></div>
+                <div className="p-3 glass-dark rounded-xl">이름: <b>{userInfo.name || '미설정'}</b></div>
                 <div className="p-3 glass-dark rounded-xl">이메일: <b>{userInfo.email}</b></div>
                 <div className="p-3 glass-dark rounded-xl">가입일: <b>{new Date(userInfo.created_at).toLocaleDateString('ko-KR')}</b></div>
-                {userInfo.interest_company && (
-                  <div className="p-3 glass-dark rounded-xl">관심기업: <b>{userInfo.interest_company}</b></div>
+                {userInfo.job && (
+                  <div className="p-3 glass-dark rounded-xl">직무: <b>{userInfo.job}</b></div>
+                )}
+                {userInfo.student_id && (
+                  <div className="p-3 glass-dark rounded-xl">학번: <b>{userInfo.student_id}</b></div>
+                )}
+                {userInfo.major && (
+                  <div className="p-3 glass-dark rounded-xl">학과: <b>{userInfo.major}</b></div>
                 )}
               </div>
             </div>
